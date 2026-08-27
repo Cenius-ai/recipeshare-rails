@@ -1,0 +1,51 @@
+<% content_for :title, "Edit Profile – RecipeShare" %>
+
+<div class="row justify-content-center fade-in">
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-body p-4">
+        <h2 class="display-font mb-3">Edit Profile</h2>
+
+        <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
+          <%= render "devise/shared/error_messages", resource: resource %>
+
+          <div class="mb-3">
+            <%= f.label :name, class: "form-label fw-medium small" %>
+            <%= f.text_field :name, class: "form-control" %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :email, class: "form-label fw-medium small" %>
+            <%= f.email_field :email, class: "form-control", autocomplete: "email" %>
+          </div>
+
+          <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
+            <div class="alert alert-info small">Currently waiting confirmation for: <%= resource.unconfirmed_email %></div>
+          <% end %>
+
+          <div class="mb-3">
+            <%= f.label :password, class: "form-label fw-medium small" %>
+            <small class="text-muted">(leave blank if you don't want to change it)</small>
+            <%= f.password_field :password, class: "form-control",
+                autocomplete: "new-password" %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :password_confirmation, class: "form-label fw-medium small" %>
+            <%= f.password_field :password_confirmation, class: "form-control",
+                autocomplete: "new-password" %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :current_password, class: "form-label fw-medium small" %>
+            <small class="text-muted">(we need your current password to confirm changes)</small>
+            <%= f.password_field :current_password, class: "form-control",
+                autocomplete: "current-password" %>
+          </div>
+
+          <%= f.submit "Update", class: "btn btn-primary" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

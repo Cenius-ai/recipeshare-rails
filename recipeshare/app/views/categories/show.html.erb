@@ -1,0 +1,28 @@
+<% content_for :title, "#{@category.name} Recipes – RecipeShare" %>
+
+<div class="fade-in">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <h1 class="display-font mb-0"><%= @category.name %></h1>
+    <span class="badge badge-accent"><%= pluralize(@recipes.total_count, "recipe") %></span>
+  </div>
+
+  <% if @recipes.any? %>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+      <% @recipes.each do |recipe| %>
+        <div class="col">
+          <%= render "recipes/recipe_card", recipe: recipe %>
+        </div>
+      <% end %>
+    </div>
+    <div class="mt-4">
+      <%= paginate @recipes %>
+    </div>
+  <% else %>
+    <div class="text-center py-5">
+      <p class="text-secondary">No recipes in this category yet.</p>
+      <% if user_signed_in? %>
+        <%= link_to "Create a Recipe", new_recipe_path, class: "btn btn-primary" %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

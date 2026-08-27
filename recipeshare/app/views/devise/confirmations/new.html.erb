@@ -1,0 +1,28 @@
+<% content_for :title, "Resend Confirmation – RecipeShare" %>
+
+<div class="row justify-content-center fade-in">
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-body p-4">
+        <h2 class="display-font mb-3 text-center">Resend Confirmation Instructions</h2>
+
+        <%= form_for(resource, as: resource_name, url: confirmation_path(resource_name), html: { method: :post }) do |f| %>
+          <%= render "devise/shared/error_messages", resource: resource %>
+
+          <div class="mb-3">
+            <%= f.label :email, class: "form-label fw-medium small" %>
+            <%= f.email_field :email, class: "form-control", autofocus: true,
+                autocomplete: "email", required: true,
+                value: (resource.pending_reconfirmation? ? resource.unconfirmed_email : resource.email) %>
+          </div>
+
+          <div class="d-grid mb-3">
+            <%= f.submit "Resend Confirmation Instructions", class: "btn btn-primary" %>
+          </div>
+        <% end %>
+
+        <%= render "devise/shared/links" %>
+      </div>
+    </div>
+  </div>
+</div>

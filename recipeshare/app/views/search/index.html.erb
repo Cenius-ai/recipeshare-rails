@@ -1,0 +1,46 @@
+<% content_for :title, @query.present? ? "Search: #{@query} – RecipeShare" : "Search – RecipeShare" %>
+
+<div class="fade-in">
+  <h1 class="display-font mb-3">
+    <% if @query.present? %>
+      Search results for &ldquo;<%= @query %>&rdquo;
+    <% else %>
+      Search Recipes
+    <% end %>
+  </h1>
+
+  <div class="mb-4">
+    <%= form_tag search_path, method: :get, class: "search-bar" do %>
+      <div class="input-group">
+        <%= text_field_tag :q, @query, class: "form-control",
+            placeholder: "Search by recipe title or ingredient…" %>
+        <button class="btn btn-primary" type="submit">Search</button>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @query.present? %>
+    <% if @recipes.any? %>
+      <p class="text-secondary small mb-3">
+        Found <%= pluralize(@recipes.total_count, "result") %>
+      </p>
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+        <% @recipes.each do |recipe| %>
+          <div class="col">
+            <%= render "recipes/recipe_card", recipe: recipe %>
+          </div>
+        <% end %>
+      </div>
+      <div class="mt-4">
+        <%= paginate @recipes %>
+      </div>
+    <% else %>
+      <div class="text-center py-5">
+        <div class="mb-3" style="font-size: 2.5rem;">&#128269;</div>
+        <p class="text-secondary">No recipes found for &ldquo;<%= @query %>&rdquo;.</p>
+        <p class="small text-muted">Try a different search term or browse all recipes.</p>
+        <%= link_to "Browse All Recipes", recipes_path, class: "btn btn-outline-primary" %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

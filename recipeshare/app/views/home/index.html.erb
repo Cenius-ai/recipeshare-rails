@@ -1,0 +1,30 @@
+<% content_for :title, "RecipeShare – Discover & Share Recipes" %>
+
+<div class="mb-4 fade-in">
+  <h1 class="display-font mb-2">Discover Recipes</h1>
+  <p class="text-secondary">Explore the latest recipes shared by home cooks, enthusiasts, and bloggers.</p>
+</div>
+
+<% if @recipes.any? %>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    <% @recipes.each do |recipe| %>
+      <div class="col">
+        <%= render "recipes/recipe_card", recipe: recipe %>
+      </div>
+    <% end %>
+  </div>
+  <div class="text-center mt-4">
+    <%= link_to "View All Recipes", recipes_path, class: "btn btn-outline-primary" %>
+  </div>
+<% else %>
+  <div class="text-center py-5">
+    <div class="mb-3" style="font-size: 3rem;">&#127858;</div>
+    <h2>No recipes yet!</h2>
+    <p class="text-secondary">Be the first to share your favorite recipe.</p>
+    <% if user_signed_in? %>
+      <%= link_to "Create a Recipe", new_recipe_path, class: "btn btn-primary" %>
+    <% else %>
+      <%= link_to "Sign Up to Share", new_user_registration_path, class: "btn btn-primary" %>
+    <% end %>
+  </div>
+<% end %>

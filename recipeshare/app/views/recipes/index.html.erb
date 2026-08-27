@@ -1,0 +1,56 @@
+<% content_for :title, "Recipes – RecipeShare" %>
+
+<div class="split-layout">
+  <!-- Sidebar: category filters -->
+  <div class="split-sidebar">
+    <div class="card">
+      <div class="card-header">
+        <h6 class="mb-0">Categories</h6>
+      </div>
+      <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+          <% is_all = request.path == recipes_path %>
+          <%= link_to "All Recipes", recipes_path, class: "list-group-item list-group-item-action #{'active' if is_all}" %>
+          <% @categories.each do |cat| %>
+            <% is_active = request.path == category_path(cat) %>
+            <%= link_to cat.name, category_path(cat), class: "list-group-item list-group-item-action #{'active' if is_active}" %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <% if user_signed_in? %>
+      <div class="mt-3">
+        <%= link_to new_recipe_path, class: "btn btn-primary w-100" do %>
+          + New Recipe
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Content: recipe grid -->
+  <div class="split-content">
+    <h1 class="display-font mb-3 fade-in">All Recipes</h1>
+
+    <% if @recipes.any? %>
+      <div class="row row-cols-1 row-cols-lg-2 g-3">
+        <% @recipes.each do |recipe| %>
+          <div class="col">
+            <%= render "recipe_card", recipe: recipe %>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="mt-4">
+        <%= paginate @recipes %>
+      </div>
+    <% else %>
+      <div class="text-center py-5">
+        <p class="text-secondary">No recipes yet.</p>
+        <% if user_signed_in? %>
+          <%= link_to "Create the first recipe", new_recipe_path, class: "btn btn-primary" %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

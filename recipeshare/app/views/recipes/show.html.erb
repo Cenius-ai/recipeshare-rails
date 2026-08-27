@@ -1,0 +1,142 @@
+<% content_for :title, "#{@recipe.title} – RecipeShare" %>
+
+<div class="row fade-in">
+  <!-- Recipe detail -->
+  <div class="col-lg-8">
+    <!-- Image -->
+    <% if @recipe.image_url.present? %>
+      <div class="mb-4">
+        <%= image_tag @recipe.image_url, class: "img-fluid rounded",
+            alt: @recipe.title, style: "max-height:400px;width:100%;object-fit:cover;",
+            onerror: "this.style.display='none'" %>
+      </div>
+    <% end %>
+
+    <!-- Title & meta -->
+    <h1 class="display-font mb-2"><%= @recipe.title %></h1>
+    <p class="text-secondary mb-3">
+      by <%= link_to @recipe.user.name.presence || @recipe.user.email.split("@").first,
+            user_path(@recipe.user) %>
+      &middot; <%= time_ago_in_words(@recipe.created_at) %> ago
+    </p>
+
+    <!-- Categories -->
+    <% if @recipe.categories.any? %>
+      <div class="mb-3">
+        <% @recipe.categories.each do |cat| %>
+          <%= link_to cat.name, category_path(cat), class: "badge badge-accent text-decoration-none me-1" %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <!-- Description -->
+    <% if @recipe.description.present? %>
+      <div class="card mb-4">
+        <div class="card-body">
+          <p class="mb-0"><%= simple_format(@recipe.description) %></p>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Ingredients -->
+    <% if @recipe.recipe_ingredients.any? %>
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">Ingredients</h5>
+        </div>
+        <div class="card-body">
+          <ul class="list-unstyled mb-0">
+            <% @recipe.recipe_ingredients.each do |ri| %>
+              <li class="py-1 border-bottom border-light">
+                <span class="fw-medium"><%= ri.ingredient.name %></span>
+                <% if ri.quantity.present? %>
+                  &mdash;
+                  <%= number_with_precision(ri.quantity, strip_insignificant_zeros: true) %>
+                  <%= ri.unit %>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Instructions -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="mb-0">Instructions</h5>
+      </div>
+      <div class="card-body">
+        <%= simple_format(@recipe.instructions) %>
+      </div>
+    </div>
+
+    <!-- Owner actions -->
+    <% if user_signed_in? && policy(@recipe).update? %>
+      <div class="d-flex gap-2 mb-4">
+        <%= link_to "Edit Recipe", edit_recipe_path(@recipe), class: "btn btn-outline-primary" %>
+        <%= button_to "Delete Recipe", recipe_path(@recipe),
+            method: :delete,
+            class: "btn btn-outline-danger",
+            form: { data: { turbo_confirm: "Are you sure you want to delete this recipe?" } } %>
+      </div>
+    <% end %>
+
+    <!-- Comments -->
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Comments (<%= @comments.count %>)</h5>
+      </div>
+      <div class="card-body">
+        <% if user_signed_in? %>
+          <%= form_with model: [@recipe, @comment], local: true, class: "mb-3" do |f| %>
+            <div class="mb-2">
+              <%= f.text_area :body, class: "form-control", rows: 2,
+                  placeholder: "Share your thoughts on this recipe…" %>
+            </div>
+            <%= f.submit "Post Comment", class: "btn btn-primary btn-sm" %>
+          <% end %>
+        <% else %>
+          <div class="mb-3 p-2 bg-light rounded text-center small">
+            <%= link_to "Sign in", new_user_session_path %> to leave a comment.
+          </div>
+        <% end %>
+
+        <div class="comments-list">
+          <% if @comments.any? %>
+            <% @comments.each do |comment| %>
+              <div class="comment-item mb-3 pb-2 border-bottom border-light">
+                <div class="d-flex justify-content-between">
+                  <strong class="small"><%= comment.author_name %></strong>
+                  <small class="text-muted"><%= time_ago_in_words(comment.created_at) %> ago</small>
+                </div>
+                <p class="mb-1 small"><%= simple_format(comment.body) %></p>
+                <% if user_signed_in? && comment.user == current_user %>
+                  <%= button_to "Delete", recipe_comment_path(@recipe, comment),
+                      method: :delete,
+                      class: "btn btn-link btn-sm text-danger p-0",
+                      form: { data: { turbo_confirm: "Delete this comment?" } } %>
+                <% end %>
+              </div>
+            <% end %>
+          <% else %>
+            <p class="text-muted small mb-0">No comments yet. Be the first!</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header">
+        <h6 class="mb-0">About the Cook</h6>
+      </div>
+      <div class="card-body">
+        <p class="mb-1 fw-medium"><%= @recipe.user.name.presence || @recipe.user.email.split("@").first %></p>
+        <%= link_to "View Profile", user_path(@recipe.user), class: "btn btn-outline-primary btn-sm" %>
+      </div>
+    </div>
+  </div>
+</div>

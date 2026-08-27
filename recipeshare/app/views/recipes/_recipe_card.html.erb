@@ -1,0 +1,31 @@
+<%= link_to recipe_path(recipe), class: "text-decoration-none" do %>
+  <div class="card recipe-card fade-in h-100">
+    <% if recipe.image_url.present? %>
+      <%= image_tag recipe.image_url, class: "card-img-top",
+          alt: recipe.title, loading: "lazy",
+          onerror: "this.style.display='none';this.nextElementSibling.style.display='flex';" %>
+      <div class="recipe-card-placeholder" style="display:none;">
+        <span>&#127858; No image</span>
+      </div>
+    <% else %>
+      <div class="recipe-card-placeholder">
+        <span>&#127858; No image</span>
+      </div>
+    <% end %>
+    <div class="card-body">
+      <h5 class="card-title text-dark"><%= recipe.title %></h5>
+      <% if recipe.description.present? %>
+        <p class="card-text text-secondary small"><%= truncate(recipe.description, length: 80) %></p>
+      <% end %>
+      <div class="d-flex flex-wrap gap-1 mb-2">
+        <% recipe.categories.each do |cat| %>
+          <span class="badge badge-accent"><%= cat.name %></span>
+        <% end %>
+      </div>
+    </div>
+    <div class="card-footer d-flex justify-content-between align-items-center small text-muted">
+      <span><%= recipe.user.name.presence || recipe.user.email.split("@").first %></span>
+      <span><%= time_ago_in_words(recipe.created_at) %> ago</span>
+    </div>
+  </div>
+<% end %>

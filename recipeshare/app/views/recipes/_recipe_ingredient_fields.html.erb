@@ -1,0 +1,25 @@
+<div class="row g-2 mb-2 align-items-end ingredient-line">
+  <div class="col-md-5">
+    <%= f.label :ingredient_id, "Ingredient", class: "form-label small mb-1" %>
+    <%= f.collection_select :ingredient_id, Ingredient.by_name, :id, :name,
+        { include_blank: "Select ingredient…" },
+        { class: "form-select form-select-sm" } %>
+  </div>
+  <div class="col-md-2">
+    <%= f.label :quantity, "Qty", class: "form-label small mb-1" %>
+    <%= f.number_field :quantity, class: "form-control form-control-sm",
+        step: "any", min: 0 %>
+  </div>
+  <div class="col-md-3">
+    <%= f.label :unit, "Unit", class: "form-label small mb-1" %>
+    <%= f.text_field :unit, class: "form-control form-control-sm",
+        placeholder: "e.g., cups, tbsp, g" %>
+  </div>
+  <div class="col-md-2">
+    <%= f.hidden_field :_destroy, value: false %>
+    <button type="button" class="btn btn-outline-danger btn-sm w-100"
+            onclick="this.closest('.ingredient-line').querySelector('input[type=hidden]').value='1';this.closest('.ingredient-line').style.display='none';">
+      Remove
+    </button>
+  </div>
+</div>

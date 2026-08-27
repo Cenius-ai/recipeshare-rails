@@ -1,0 +1,123 @@
+<% content_for :title, "#{@recipe.new_record? ? 'New' : 'Edit'} Recipe – RecipeShare" %>
+
+<div class="row justify-content-center fade-in">
+  <div class="col-lg-8">
+    <h1 class="display-font mb-4"><%= @recipe.new_record? ? "New Recipe" : "Edit Recipe" %></h1>
+
+    <%= form_with model: @recipe, local: true, class: "needs-validation" do |f| %>
+      <%= render "form_errors", record: @recipe %>
+
+      <!-- Title -->
+      <div class="mb-3">
+        <%= f.label :title, class: "form-label fw-medium" %>
+        <%= f.text_field :title, class: "form-control", required: true,
+            placeholder: "e.g., Grandma's Chocolate Chip Cookies" %>
+      </div>
+
+      <!-- Description -->
+      <div class="mb-3">
+        <%= f.label :description, class: "form-label fw-medium" %>
+        <%= f.text_area :description, class: "form-control", rows: 3,
+            placeholder: "A brief description of what makes this recipe special…" %>
+      </div>
+
+      <!-- Image URL -->
+      <div class="mb-3">
+        <%= f.label :image_url, "Image URL", class: "form-label fw-medium" %>
+        <%= f.url_field :image_url, class: "form-control",
+            placeholder: "https://example.com/my-recipe-photo.jpg" %>
+        <div class="form-text">Paste a direct link to an image for your recipe.</div>
+      </div>
+
+      <!-- Categories -->
+      <div class="mb-3">
+        <label class="form-label fw-medium">Categories</label>
+        <div class="card">
+          <div class="card-body">
+            <% if @categories.any? %>
+              <div class="row row-cols-2 row-cols-md-3 g-2">
+                <%= f.collection_check_boxes :category_ids, @categories, :id, :name do |cb| %>
+                  <div class="col">
+                    <div class="form-check">
+                      <%= cb.check_box class: "form-check-input" %>
+                      <%= cb.label class: "form-check-label small" %>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+            <% else %>
+              <p class="text-muted small mb-0">No categories available yet.</p>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ingredients -->
+      <div class="mb-3">
+        <label class="form-label fw-medium">Ingredients</label>
+        <div class="card">
+          <div class="card-body" id="ingredients-container">
+            <div id="ingredient-fields">
+              <%= f.fields_for :recipe_ingredients do |ri| %>
+                <%= render "recipe_ingredient_fields", f: ri %>
+              <% end %>
+            </div>
+
+            <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="add-ingredient-btn">
+              + Add Ingredient
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instructions -->
+      <div class="mb-4">
+        <%= f.label :instructions, class: "form-label fw-medium" %>
+        <%= f.text_area :instructions, class: "form-control", rows: 8, required: true,
+            placeholder: "Step-by-step instructions…\n\n1. Preheat the oven to 350°F.\n2. Mix dry ingredients…\n3. …" %>
+      </div>
+
+      <div class="d-flex gap-2">
+        <%= f.submit class: "btn btn-primary" %>
+        <%= link_to "Cancel", @recipe.new_record? ? recipes_path : recipe_path(@recipe),
+            class: "btn btn-outline-secondary" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('ingredient-fields');
+    const btn = document.getElementById('add-ingredient-btn');
+    let ingredientIndex = <%= @recipe.recipe_ingredients.size %>;
+
+    btn.addEventListener('click', function() {
+      const template = `<div class="row g-2 mb-2 align-items-end ingredient-line">
+        <div class="col-md-5">
+          <label class="form-label small mb-1">Ingredient</label>
+          <select class="form-select form-select-sm" name="recipe[recipe_ingredients_attributes][${ingredientIndex}][ingredient_id]">
+            <option value="">Select ingredient…</option>
+            <% Ingredient.by_name.each do |ing| %>
+              <option value="<%= ing.id %>"><%= j ing.name %></option>
+            <% end %>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small mb-1">Qty</label>
+          <input class="form-control form-control-sm" type="number" step="any" min="0" name="recipe[recipe_ingredients_attributes][${ingredientIndex}][quantity]">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small mb-1">Unit</label>
+          <input class="form-control form-control-sm" type="text" placeholder="e.g., cups, tbsp, g" name="recipe[recipe_ingredients_attributes][${ingredientIndex}][unit]">
+        </div>
+        <div class="col-md-2">
+          <input type="hidden" name="recipe[recipe_ingredients_attributes][${ingredientIndex}][_destroy]" value="false">
+          <button type="button" class="btn btn-outline-danger btn-sm w-100" onclick="this.closest('.ingredient-line').querySelector('input[type=hidden]').value='1';this.closest('.ingredient-line').style.display='none';">Remove</button>
+        </div>
+      </div>`;
+      container.insertAdjacentHTML('beforeend', template);
+      ingredientIndex++;
+    });
+  });
+</script>

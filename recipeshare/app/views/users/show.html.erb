@@ -1,0 +1,37 @@
+<% content_for :title, "#{@user.name.presence || @user.email.split('@').first} – RecipeShare" %>
+
+<div class="fade-in">
+  <div class="card mb-4">
+    <div class="card-body d-flex align-items-center gap-3">
+      <div class="rounded-circle bg-light d-flex align-items-center justify-content-center"
+           style="width: 64px; height: 64px; font-size: 1.5rem; color: var(--accent-hex);">
+        <%= (@user.name.presence || @user.email)[0].upcase %>
+      </div>
+      <div>
+        <h2 class="mb-0 display-font"><%= @user.name.presence || @user.email.split("@").first %></h2>
+        <p class="text-secondary mb-0 small">
+          <%= pluralize(@user.recipes.count, "recipe") %> shared
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="display-font mb-3">Recipes by <%= @user.name.presence || @user.email.split("@").first %></h3>
+
+  <% if @recipes.any? %>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+      <% @recipes.each do |recipe| %>
+        <div class="col">
+          <%= render "recipes/recipe_card", recipe: recipe %>
+        </div>
+      <% end %>
+    </div>
+    <div class="mt-4">
+      <%= paginate @recipes %>
+    </div>
+  <% else %>
+    <div class="text-center py-4">
+      <p class="text-secondary">No recipes yet.</p>
+    </div>
+  <% end %>
+</div>

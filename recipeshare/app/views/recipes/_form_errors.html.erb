@@ -1,0 +1,12 @@
+<% if record.errors.any? %>
+  <div class="alert alert-danger">
+    <h6 class="alert-heading">
+      <%= pluralize(record.errors.count, "error") %> prevented this from being saved:
+    </h6>
+    <ul class="mb-0 small">
+      <% record.errors.full_messages.each do |msg| %>
+        <li><%= msg %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
