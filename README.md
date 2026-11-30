@@ -38,7 +38,7 @@ Clone the repo and follow the project's own docs (`README`/`install.sh` inside) 
 
 ## Architecture
 
-A self-contained Ruby on Rails project (2,869 files): top-level directories include `recipeshare/`.
+A self-contained Ruby on Rails project (2,867 files): top-level directories include `recipeshare/`.
 
 ## FAQ
 
